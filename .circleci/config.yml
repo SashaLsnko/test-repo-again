@@ -11,7 +11,7 @@ version: 2.1
 setup: true
 
 orbs:
-  continuation: circleci/continuation@2.0.0
+  continuation: circleci/continuation@2.0.2
 
 jobs:
   finish:
@@ -19,7 +19,7 @@ jobs:
       - image: cimg/base:current
     steps:
       # Expected today: fails with a non-200 from /api/v2/pipeline/continue.
-      # After PR #52 (orb 2.0.1) this step passes.
+      # After PR #52 (orb 2.0.1+) this step passes.
       - continuation/finish
 
 workflows:
