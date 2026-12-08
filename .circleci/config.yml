@@ -13,7 +13,7 @@ jobs:
           id: first
       - node:
           with:
-            node-version: ${{ steps.first.outputs.count }}
+            node-version: ${{ steps.first.outputs.count == '0'}}
       - node/install-packages
       - run: npm test
 
