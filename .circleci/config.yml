@@ -11,7 +11,7 @@ jobs:
       - checkout
       - node:
           with:
-            node-version: "22"
+            node-version: ${{ steps.first.outputs.count }}
       - node/install-packages
       - run: npm test
 
