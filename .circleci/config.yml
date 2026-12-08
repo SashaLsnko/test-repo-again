@@ -9,7 +9,7 @@ jobs:
       - image: cimg/base:stable
     steps:
       - checkout
-       - node:
+      - node:
           id: first
       - node:
           with:
