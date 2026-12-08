@@ -8,7 +8,8 @@ jobs:
     docker:
       - image: cimg/base:stable
     steps:
-      - checkout
+      - checkout:
+          id: checkout
       - node:
           with:
             node-version: ${{ steps.checkout.outputs.count }}
