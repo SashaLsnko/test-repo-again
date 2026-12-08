@@ -8,11 +8,12 @@ jobs:
     docker:
       - image: cimg/base:stable
     steps:
-      - checkout:
-          id: checkout
+      - checkout
+       - node:
+          id: first
       - node:
           with:
-            node-version: ${{ steps.checkout.outputs.count }}
+            node-version: ${{ steps.first.outputs.count }}
       - node/install-packages
       - run: npm test
 
