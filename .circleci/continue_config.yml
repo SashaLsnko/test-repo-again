@@ -1,0 +1,18 @@
+version: 2.1
+
+jobs:
+  tell-joke:
+    docker:
+      - image: cimg/base:current
+    steps:
+      - checkout
+      - run:
+          name: Tell a joke
+          command: |
+            echo "Why do programmers prefer dark mode?"
+            echo "Because light attracts bugs."
+
+workflows:
+  joke:
+    jobs:
+      - tell-joke

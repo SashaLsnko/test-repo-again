@@ -1,60 +1,20 @@
-# Use the latest 2.1 version of CircleCI pipeline process engine.
-# See: https://circleci.com/docs/configuration-reference
 version: 2.1
 
-# Define a job to be invoked later in a workflow.
-# See: https://circleci.com/docs/jobs-steps/#jobs-overview & https://circleci.com/docs/configuration-reference/#jobs
+setup: true
+
+orbs:
+  continuation: circleci/continuation@2.0.2
+
 jobs:
-  deploy:
-    type: no-op
-
-  notify-failed:
-    type: no-op
-    
-  say-hello:
-    # Specify the execution environment. You can specify an image from Docker Hub or use one of our convenience images from CircleCI's Developer Hub.
-    # See: https://circleci.com/docs/executor-intro/ & https://circleci.com/docs/configuration-reference/#executor-job
+  setup:
     docker:
-      # Specify the version you desire here
-      # See: https://circleci.com/developer/images/image/cimg/base
       - image: cimg/base:current
-
-    # Add steps to the job
-    # See: https://circleci.com/docs/jobs-steps/#steps-overview & https://circleci.com/docs/configuration-reference/#steps
     steps:
-      # Checkout the code as the first step.
       - checkout
-      - run:
-          name: "Say hello"
-          command: "sleep 120"
+      - continuation/continue:
+          configuration_path: .circleci/continue_config.yml
 
 workflows:
-  # to validate snyk, dependabot, and release PRs
-  build-simple:
-    when:
-      or:
-        - matches:
-            pattern: ".*/nodeploy/.*"
-            value: << pipeline.git.branch >>
-        - matches:
-            pattern: ".*/noprdeploy/.*"
-            value: << pipeline.git.branch >>
-        - matches:
-            pattern: "^snyk-.*$"
-            value: << pipeline.git.branch >>
-        - matches:
-            pattern: "^develop$"
-            value: << pipeline.git.branch >> 
+  setup:
     jobs:
-      - say-hello
-  build-deploy-main:
-    when: 
-      or:
-        - matches:
-            pattern: "^main$"
-            value: << pipeline.git.branch >>
-        - matches:
-            pattern: ".*/deploy/.*"
-            value: << pipeline.git.branch >>
-    jobs:
-      - say-hello
+      - setup
