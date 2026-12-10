@@ -6,6 +6,29 @@ orbs:
   continuation: circleci/continuation@2.0.2
 
 jobs:
+  bad-key:
+    docker:
+      - image: cimg/base:current
+    steps:
+      - run:
+          name: Continue with a wrong random-id part of the key
+          command: |
+            # Key shape is <build-id>.<random-id>; keep build-id, swap random-id.
+            case "$CIRCLE_CONTINUATION_KEY" in
+              *.*) ;;
+              *) echo "Unexpected key shape (no '.')"; exit 1 ;;
+            esac
+            BUILD_ID="${CIRCLE_CONTINUATION_KEY%%.*}"
+            WRONG_KEY="${BUILD_ID}.wrong-random-id"
+            BODY=$(jq -n --arg key "$WRONG_KEY" \
+              '{"continuation-key": $key, "configuration": "version: 2.1\nworkflows: {}\n", "parameters": {}}')
+            STATUS=$(curl -sS -o /tmp/resp.json -w '%{http_code}' \
+              -X POST https://circleci.com/api/v2/pipeline/continue \
+              -H 'Content-Type: application/json' \
+              -d "$BODY")
+            echo "HTTP status: $STATUS"
+            cat /tmp/resp.json; echo
+
   setup:
     docker:
       - image: cimg/base:current
@@ -20,4 +43,7 @@ jobs:
 workflows:
   setup:
     jobs:
-      - setup
+      - bad-key
+      - setup:
+          requires:
+            - bad-key
