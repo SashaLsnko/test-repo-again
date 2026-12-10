@@ -9,8 +9,8 @@ jobs:
       - run:
           name: Tell a joke
           command: |
-            echo "Why do programmers prefer dark mode?"
-            echo "Because light attracts bugs."
+            echo "Why did the developer go broke?"
+            echo "Because he used up all his cache."
 
 workflows:
   joke:
