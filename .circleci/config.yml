@@ -13,6 +13,9 @@ jobs:
       - checkout
       - continuation/continue:
           configuration_path: .circleci/continue_config.yml
+      # Second call on the same pipeline; expected to be rejected
+      - continuation/continue:
+          configuration_path: .circleci/continue_config.yml
 
 workflows:
   setup:
