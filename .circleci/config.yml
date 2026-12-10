@@ -13,17 +13,24 @@ jobs:
       - run:
           name: Continue with a wrong random-id part of the key
           command: |
-            # Key shape is <build-id>.<random-id>; keep build-id, swap random-id.
-            case "$CIRCLE_CONTINUATION_KEY" in
+            # The key is base64 of "<build-id>.<random-id>". Decode, swap random-id, re-encode.
+            # Handles both standard and URL-safe alphabets, with or without padding.
+            RAW="$CIRCLE_CONTINUATION_KEY"
+            PADDED=$(printf '%s' "$RAW" | tr '_-' '/+')
+            while [ $(( ${#PADDED} % 4 )) -ne 0 ]; do PADDED="${PADDED}="; done
+            DECODED=$(printf '%s' "$PADDED" | base64 -d)
+            case "$DECODED" in
               *.*) ;;
               *)
-                echo "Unexpected key shape (no '.'). Length: ${#CIRCLE_CONTINUATION_KEY}"
-                # Show structure only: letters -> a, digits -> 9, separators kept
-                echo "$CIRCLE_CONTINUATION_KEY" | sed -E 's/[A-Za-z]/a/g; s/[0-9]/9/g'
+                echo "Decoded key has no '.'. Length: ${#DECODED}"
+                echo "$DECODED" | sed -E 's/[A-Za-z]/a/g; s/[0-9]/9/g'
                 exit 1 ;;
             esac
-            BUILD_ID="${CIRCLE_CONTINUATION_KEY%%.*}"
-            WRONG_KEY="${BUILD_ID}.wrong-random-id"
+            BUILD_ID="${DECODED%%.*}"
+            WRONG_KEY=$(printf '%s' "${BUILD_ID}.wrong-random-id" | base64 | tr -d '\n')
+            # Match the original's alphabet and padding
+            case "$RAW" in *[-_]*) WRONG_KEY=$(printf '%s' "$WRONG_KEY" | tr '/+' '_-') ;; esac
+            case "$RAW" in *=) ;; *) WRONG_KEY=${WRONG_KEY%%=*} ;; esac
             BODY=$(jq -n --arg key "$WRONG_KEY" \
               '{"continuation-key": $key, "configuration": "version: 2.1\nworkflows: {}\n", "parameters": {}}')
             STATUS=$(curl -sS -o /tmp/resp.json -w '%{http_code}' \
