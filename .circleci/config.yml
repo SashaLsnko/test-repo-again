@@ -16,7 +16,11 @@ jobs:
             # Key shape is <build-id>.<random-id>; keep build-id, swap random-id.
             case "$CIRCLE_CONTINUATION_KEY" in
               *.*) ;;
-              *) echo "Unexpected key shape (no '.')"; exit 1 ;;
+              *)
+                echo "Unexpected key shape (no '.'). Length: ${#CIRCLE_CONTINUATION_KEY}"
+                # Show structure only: letters -> a, digits -> 9, separators kept
+                echo "$CIRCLE_CONTINUATION_KEY" | sed -E 's/[A-Za-z]/a/g; s/[0-9]/9/g'
+                exit 1 ;;
             esac
             BUILD_ID="${CIRCLE_CONTINUATION_KEY%%.*}"
             WRONG_KEY="${BUILD_ID}.wrong-random-id"
